@@ -1,0 +1,12 @@
+package com.hospital.HospitalManagementSystem.DtoRequest;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+public record AppointmentRequest(
+        Long doctorId,
+        Long patientId,
+        LocalDate date,
+        LocalTime time
+) {
+}
