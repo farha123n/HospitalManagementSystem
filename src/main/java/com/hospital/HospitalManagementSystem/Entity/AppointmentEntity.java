@@ -8,7 +8,7 @@ import java.time.LocalTime;
 
 @Entity
 @Data
-public class AppoinmentEntity {
+public class AppointmentEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

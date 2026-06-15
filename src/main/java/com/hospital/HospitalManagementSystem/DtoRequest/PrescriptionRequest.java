@@ -1,9 +1,13 @@
 package com.hospital.HospitalManagementSystem.DtoRequest;
 
+import com.hospital.HospitalManagementSystem.Entity.MedicalRecord;
+import com.hospital.HospitalManagementSystem.Entity.Medicine;
+
+import java.util.List;
+
 public record PrescriptionRequest(
-        Long medicalRecordId,
-        String medicineName,
-        String dosage,
-        String duration
+        MedicalRecord medicalRecord,
+        List<Medicine> medicines
 ) {
+
 }

@@ -1,5 +1,7 @@
 package com.hospital.HospitalManagementSystem.DtoResponse;
 
+import com.hospital.HospitalManagementSystem.Entity.AppoinmentStatus;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -9,6 +11,6 @@ public record AppointmentResponse(
         LocalTime time,
         String doctorName,
         String patientName,
-        String status
+        AppoinmentStatus status
 ) {
 }

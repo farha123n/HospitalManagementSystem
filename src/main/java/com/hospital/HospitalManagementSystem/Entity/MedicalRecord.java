@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Entity
 @Data
 public class MedicalRecord {
@@ -15,13 +17,15 @@ public class MedicalRecord {
 
     private String notes;
     @NotBlank
-    private String visitDate;
+    private LocalDate visitDate;
     @ManyToOne
     @JoinColumn(name = "doctor_id")
     private  DoctorEntity doctorEntity;
     @ManyToOne
     @JoinColumn(name = "patient_id")
     private PatientEntity patientEntity;
+    @OneToOne(mappedBy = "medicalRecord", cascade = CascadeType.ALL)
+    private Prescription prescription;
 
 
 }
