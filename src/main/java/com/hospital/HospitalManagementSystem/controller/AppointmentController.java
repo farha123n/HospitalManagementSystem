@@ -15,7 +15,7 @@ public class AppointmentController {
     private final AppointmentService appointmentService;
 
     @PostMapping("/")
-    private AppointmentResponse createAppointment(AppointmentRequest request){
+    private AppointmentResponse createAppointment(@RequestBody AppointmentRequest request){
       return   appointmentService.createAppointment(request);
     }
     @GetMapping
@@ -27,7 +27,7 @@ public class AppointmentController {
         return appointmentService.getAppointmentsById(id);
     }
     @PutMapping("/{id}")
-    public String updateAppointmentInfo(@RequestParam Long id,AppointmentRequest request){
+    public String updateAppointmentInfo(@RequestParam Long id,@RequestBody AppointmentRequest request){
         return appointmentService.updateAppointmentInfo(id,request);
     }
     @DeleteMapping("/{id}")

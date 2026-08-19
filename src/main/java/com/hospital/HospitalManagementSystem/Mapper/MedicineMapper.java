@@ -18,8 +18,8 @@ public class MedicineMapper {
                 medicine.getId(),
                 medicine.getMedicineName(),
                 medicine.getDosage(),
-                medicine.getDuration(),
-                medicine.getPrescription().getId()
+                medicine.getDuration()
+
         );
     }
 

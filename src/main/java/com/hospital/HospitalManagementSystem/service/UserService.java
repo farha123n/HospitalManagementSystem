@@ -86,5 +86,8 @@ public class UserService {
             throw new RuntimeException(e);
         }
     }
+    public UserEntity register(UserEntity user){
+       return userRepository.save(user);
+    }
 
 }

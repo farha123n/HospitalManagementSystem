@@ -9,9 +9,9 @@ public class Medicine {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private  String medicineName;
-    private  String dosage;
-    private String duration;
+    public  String medicineName;
+    public String dosage;
+    public String duration;
     @ManyToOne
     @JoinColumn(name = "prescription_id")
     private Prescription prescription;

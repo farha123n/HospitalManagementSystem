@@ -16,7 +16,7 @@ public class DoctorController{
   private final  DoctorService doctorService;
 
   @PostMapping("/{id}")
-    public DoctorEntity createDoctorProfile(@RequestParam Long id, DoctorRequest request){
+    public DoctorEntity createDoctorProfile(@RequestParam Long id,@RequestBody DoctorRequest request){
       return doctorService.createDoctor(id,request);
   }
   @GetMapping("/")
@@ -29,7 +29,7 @@ public class DoctorController{
       return doctorService.getDoctorsById(id);
   }
   @PutMapping("/{id}")
-    public String updateDoctorInfo(@RequestParam Long id,DoctorRequest request){
+    public String updateDoctorInfo(@RequestParam Long id,@RequestBody DoctorRequest request){
       return doctorService.UpdateDoctorInfo(id,request);
   }
   @DeleteMapping("/{id}")

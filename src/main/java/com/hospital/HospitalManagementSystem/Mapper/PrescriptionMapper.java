@@ -11,11 +11,12 @@ public class PrescriptionMapper {
         prescription.setMedicalRecord(request.medicalRecord());
         return prescription;
     }
-    public PrescriptionResponse tooResponse(Prescription prescription){
+    public static PrescriptionResponse toResponse(Prescription prescription){
         return new PrescriptionResponse(
                 prescription.getId(),
                 prescription.getMedicalRecord(),
                 prescription.getMedicines()
         );
     }
-}
+    }
+

@@ -4,8 +4,8 @@ public record MedicineResponse(
         Long id,
         String medicineName,
         String dosage,
-        String duration,
-        Long prescriptionId
+        String duration
+
 
 ) {
 }

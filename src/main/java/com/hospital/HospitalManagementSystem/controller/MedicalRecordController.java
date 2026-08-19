@@ -16,7 +16,7 @@ public class MedicalRecordController {
    private final  MedicalRecordService medicalRecordService;
 
    @PostMapping("/")
-    public MedicalRecordResponse createRecord(MedicalRecordRequest request){
+    public MedicalRecordResponse createRecord(@RequestBody MedicalRecordRequest request){
        return medicalRecordService.createMedicalRecordInfo(request);
    }
    @GetMapping("/{id}")
@@ -28,7 +28,7 @@ public class MedicalRecordController {
        return  medicalRecordService.getAllRecord();
    }
    @PutMapping("/{id}")
-    public MedicalRecordResponse updateMedicalRecordInfo(@RequestParam Long id,MedicalRecordRequest request)
+    public MedicalRecordResponse updateMedicalRecordInfo(@RequestParam Long id,@RequestBody MedicalRecordRequest request)
    {
        return medicalRecordService.updateMedicalRecord(id,request);
 

@@ -16,7 +16,7 @@ public class PatientController {
     private final PatientService patientService;
 
     @PostMapping("/")
-    public PatientEntity createPatientProfile(PatientRequest request){
+    public PatientEntity createPatientProfile(@RequestBody PatientRequest request){
         return patientService.createPatientInfo(request);
     }
     @GetMapping("/")
@@ -28,7 +28,7 @@ public class PatientController {
         return patientService.getPatientById(id);
     }
     @PutMapping("/{id}")
-    public String updatePatientInfo(@RequestParam Long id,PatientRequest request){
+    public String updatePatientInfo(@RequestParam Long id,@RequestBody PatientRequest request){
         return patientService.updatePatientInfo(id,request);
     }
     @DeleteMapping("/{id}")
