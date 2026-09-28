@@ -5,6 +5,7 @@ import com.hospital.HospitalManagementSystem.DtoResponse.UserResponse;
 import com.hospital.HospitalManagementSystem.Entity.UserEntity;
 import com.hospital.HospitalManagementSystem.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.CustomEditorConfigurer;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,7 @@ import java.util.List;
 @Service
 public class UserService {
 
+    @Autowired
     private final UserRepository userRepository;
 
     public UserResponse toResponse(UserEntity user) {

@@ -21,7 +21,7 @@ public class PatientEntity {
     String phone;
     @Email
     String email;
-    @ManyToMany(mappedBy = "patientEntity")
+    @ManyToMany(mappedBy = "patients")
     private Set<DoctorEntity> doctors = new HashSet<>();
 }
 

@@ -1,11 +1,17 @@
 package com.hospital.HospitalManagementSystem.controller;
 
+import com.hospital.HospitalManagementSystem.DtoRequest.LoginRequestDto;
+import com.hospital.HospitalManagementSystem.DtoRequest.SignUpDto;
 import com.hospital.HospitalManagementSystem.DtoResponse.LoginResponseDto;
+import com.hospital.HospitalManagementSystem.DtoResponse.SignResponseDto;
 import com.hospital.HospitalManagementSystem.service.AuthService;
+import com.hospital.HospitalManagementSystem.service.CustomerUserDetailsService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.MediaType;
+import org.springframework.http.RequestEntity;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/auth")
@@ -14,8 +20,17 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/login")
-    public LoginResponseDto login(){
-
+    public ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto loginRequestDto){
+        return ResponseEntity.ok(authService.login(loginRequestDto));
+    }
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<SignResponseDto> signUp(
+            @ModelAttribute SignUpDto signRequestDto,
+            @RequestParam("image") MultipartFile image
+    ) {
+        return ResponseEntity.ok(
+                authService.signUp(signRequestDto, image)
+        );
     }
 
 }

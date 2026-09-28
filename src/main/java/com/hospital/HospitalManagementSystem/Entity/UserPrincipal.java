@@ -26,6 +26,9 @@ public class UserPrincipal implements UserDetails {
     public String getPassword() {
         return user.getPassword();
     }
+    public UserEntity getUser() {
+        return user;
+    }
 
     @Override
     public String getUsername() {
