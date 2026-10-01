@@ -18,11 +18,17 @@ public class PatientEntity {
     String name;
     Integer age;
     String gender;
+    @Column(unique = true)
+    String email;
     String phone;
     @Email
     String email;
     @ManyToMany(mappedBy = "patients")
     private Set<DoctorEntity> doctors = new HashSet<>();
+    @OneToOne
+    @JoinColumn(name = "user_id", unique = true)
+    private UserEntity user;
+
 }
 
 

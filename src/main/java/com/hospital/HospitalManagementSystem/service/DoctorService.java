@@ -41,6 +41,7 @@ public class DoctorService {
               .orElseThrow(() -> new RuntimeException("User not found"));
       DoctorEntity doctor = toEntity(request);
       doctor.setUser(user);
+      doctor.setName(user.getUsername());
     return  doctorRepository.save(doctor);
    }
    public List<DoctorResponse> getAllDoctor(){

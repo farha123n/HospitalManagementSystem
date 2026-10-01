@@ -3,21 +3,29 @@ package com.hospital.HospitalManagementSystem.service;
 import com.hospital.HospitalManagementSystem.DtoRequest.PatientRequest;
 import com.hospital.HospitalManagementSystem.DtoResponse.PatientResponse;
 import com.hospital.HospitalManagementSystem.Entity.PatientEntity;
+import com.hospital.HospitalManagementSystem.Entity.UserEntity;
 import com.hospital.HospitalManagementSystem.Mapper.PatientMapper;
 import com.hospital.HospitalManagementSystem.repository.PatientRepository;
+import com.hospital.HospitalManagementSystem.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @Service
 public class PatientService {
 
     private final PatientRepository patientRepository;
-
-    public PatientEntity createPatientInfo(PatientRequest request){
+    private final UserRepository userRepository;
+    public PatientEntity createPatientInfo(PatientRequest request, long userId){
         PatientEntity patient= PatientMapper.toEntity(request);
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        patient.setName(user.getUsername());
+        patient.setEmail(user.getEmail());
+
         return patientRepository.save(patient);
     }
     public PatientResponse getPatientById(Long id){

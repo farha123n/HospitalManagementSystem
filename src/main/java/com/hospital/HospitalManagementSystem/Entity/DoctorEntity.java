@@ -11,10 +11,9 @@ import java.util.Set;
 @Entity
 public class DoctorEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Long id;
-    @NotBlank
-    private String name;
+   private String name;
     @NotBlank
     private String speciality;
     private String phone;
@@ -28,4 +27,5 @@ public class DoctorEntity {
             inverseJoinColumns = @JoinColumn(name = "patient_id")
     )
     private Set<PatientEntity> patients = new HashSet<>();
+
 }

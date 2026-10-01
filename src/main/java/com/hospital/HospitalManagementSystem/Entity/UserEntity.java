@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 
@@ -20,7 +21,12 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 
-
+@Table(
+    name="user",
+    indexes = {
+            @Index(name="Date_Of_Birth",columnList = "date_of_birth")
+    }
+)
 public class UserEntity implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,7 +39,11 @@ public class UserEntity implements UserDetails {
     private String email;
     @Enumerated(EnumType.STRING)
     private Role role;
-
+    @OneToOne(mappedBy = "User_Entity")
+    private PatientEntity patient;
+    private LocalDate date_of_birth;
+    @OneToOne(mappedBy = "User_Entity")
+    private DoctorEntity doctor;
     private String imageUrl;
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
