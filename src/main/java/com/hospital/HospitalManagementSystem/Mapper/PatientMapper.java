@@ -20,7 +20,7 @@ public class PatientMapper {
     public static PatientResponse toResponse(PatientEntity patient) {
         return new PatientResponse(
 
-                patient.getName(),
+
                 patient.getAge(),
                 patient.getGender(),
                 patient.getPhone(),

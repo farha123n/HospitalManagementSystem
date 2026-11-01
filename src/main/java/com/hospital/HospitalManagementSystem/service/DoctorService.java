@@ -21,7 +21,7 @@ public class DoctorService {
    public DoctorResponse toResponse(DoctorEntity doctor) {
       return new DoctorResponse(
               doctor.getId(),
-              doctor.getName(),
+
               doctor.getSpeciality(),
               doctor.getPhone()
       );
@@ -29,7 +29,7 @@ public class DoctorService {
    public DoctorEntity toEntity(DoctorRequest request) {
       DoctorEntity doctor = new DoctorEntity();
 
-      doctor.setName(request.name());
+
       doctor.setPhone(request.phone());
       doctor.setSpeciality(request.speciality());
 
@@ -57,7 +57,7 @@ public class DoctorService {
       if(doctor==null){
          return "no doctor found";
       }
-      doctor.setName(request.name());
+      
       doctor.setSpeciality(request.speciality());
       doctor.setPhone(request.phone());
       try{

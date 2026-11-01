@@ -16,8 +16,8 @@ public class PatientController {
     private final PatientService patientService;
 
     @PostMapping("/")
-    public PatientEntity createPatientProfile(@RequestBody PatientRequest request){
-        return patientService.createPatientInfo(request);
+    public PatientEntity createPatientProfile(@RequestBody PatientRequest request,@RequestParam  long id){
+        return patientService.createPatientInfo(request,id);
     }
     @GetMapping("/")
     public List<PatientResponse> getAllPatientInfo(){

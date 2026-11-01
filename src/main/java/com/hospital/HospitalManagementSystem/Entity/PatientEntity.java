@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Data
@@ -21,14 +22,19 @@ public class PatientEntity {
     @Column(unique = true)
     String email;
     String phone;
-    @Email
-    String email;
+
     @ManyToMany(mappedBy = "patients")
     private Set<DoctorEntity> doctors = new HashSet<>();
     @OneToOne
     @JoinColumn(name = "user_id", unique = true)
     private UserEntity user;
 
+    @OneToOne(cascade = CascadeType.ALL,orphanRemoval = true)
+    @JoinColumn(name="insurance_id")
+    private  InsuranceEntity insurance;
+
+    @OneToMany(mappedBy = "patientEntity",fetch = FetchType.LAZY,cascade ={ CascadeType.REMOVE},orphanRemoval = true)
+    private List<AppointmentEntity> appointmentEntities;
 }
 
 

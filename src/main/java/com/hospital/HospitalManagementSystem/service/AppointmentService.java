@@ -9,6 +9,7 @@ import com.hospital.HospitalManagementSystem.Mapper.AppointmentMapper;
 import com.hospital.HospitalManagementSystem.repository.AppointmentRepository;
 import com.hospital.HospitalManagementSystem.repository.DoctorRepository;
 import com.hospital.HospitalManagementSystem.repository.PatientRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,7 @@ public class AppointmentService {
 
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
+    @Transactional
     public AppointmentResponse createAppointment(AppointmentRequest request) {
 
         DoctorEntity doctor = doctorRepository.findById(request.doctorId())
@@ -33,10 +35,18 @@ public class AppointmentService {
 
         appointment.setDoctorEntity(doctor);
         appointment.setPatientEntity(patient);
-
+          patient.getAppointmentEntities().add(appointment);
         AppointmentEntity saved = appointmentRepository.save(appointment);
 
         return AppointmentMapper.toResponse(saved);
+    }
+    @Transactional
+    public AppointmentEntity reAssignAppointment(long appointmentId,long doctorId){
+        AppointmentEntity appointment=appointmentRepository.findById(appointmentId).orElseThrow();
+        DoctorEntity doctor=doctorRepository.findById(doctorId).orElseThrow();
+        appointment.setDoctorEntity(doctor);
+        doctor.getAppointment().add(appointment);
+        return appointment;
     }
     public List<AppointmentResponse> getAllAppointment(){
         List<AppointmentEntity> appointmentEntities=appointmentRepository.findAll();

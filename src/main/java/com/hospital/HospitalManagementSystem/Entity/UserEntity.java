@@ -39,10 +39,10 @@ public class UserEntity implements UserDetails {
     private String email;
     @Enumerated(EnumType.STRING)
     private Role role;
-    @OneToOne(mappedBy = "User_Entity")
+    @OneToOne(mappedBy = "user")
     private PatientEntity patient;
     private LocalDate date_of_birth;
-    @OneToOne(mappedBy = "User_Entity")
+    @OneToOne(mappedBy = "user")
     private DoctorEntity doctor;
     private String imageUrl;
     @Override

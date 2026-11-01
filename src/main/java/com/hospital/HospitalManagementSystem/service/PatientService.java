@@ -23,6 +23,7 @@ public class PatientService {
         PatientEntity patient= PatientMapper.toEntity(request);
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+        patient.setUser(user);
         patient.setName(user.getUsername());
         patient.setEmail(user.getEmail());
 

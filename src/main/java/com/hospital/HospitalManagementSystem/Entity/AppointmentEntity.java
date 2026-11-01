@@ -16,11 +16,13 @@ public class AppointmentEntity {
 
     private LocalTime time;
     @ManyToOne
-    @JoinColumn(name = "doctor_id")
+    @JoinColumn(name = "doctor_id",nullable = false)
     private DoctorEntity doctorEntity;
     @ManyToOne
-    @JoinColumn(name = "patient_id")
+    @JoinColumn(name = "patient_id",nullable = false)
     private PatientEntity patientEntity;
     @Enumerated(EnumType.STRING)
     private AppoinmentStatus status;
+
+
 }
