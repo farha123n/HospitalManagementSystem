@@ -7,28 +7,41 @@ function Register() {
     username: "",
     email: "",
     password: "",
-    role: "PATIENT",
+  
     image: null,
+    gender:"",
+    age:"",
+    phone:""
   });
+
+  const createUser = async () => {
     const data = new FormData();
 
     data.append("username", formData.username);
     data.append("email", formData.email);
     data.append("password", formData.password);
-    data.append("role", formData.role);
-    data.append("image", formData.image);
-const createUser=async()=>{
-    try{
-        const response=await axios.post("https://localhost:8081/auth/register",
-          data
-            
-       );
+   
+    data.append("gender", formData.gender);
+    data.append("age", formData.age);
+    
 
-    console.log(response.data);
-  } catch (error) {
-    console.error(error);
-  }
-}
+    if (formData.image) {
+      data.append("image", formData.image);
+    }
+
+    try {
+      const response = await axios.post(
+        "http://localhost:8081/auth/register",
+        data
+      );
+
+      console.log("Registration successful:", response.data);
+    } catch (error) {
+      console.error("Registration failed:", error.response?.status);
+      console.error("Server response:", error.response?.data);
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value, files } = e.target;
 
@@ -40,117 +53,98 @@ const createUser=async()=>{
 
   const handleSubmit = (e) => {
     e.preventDefault();
- createUser();
-    console.log(formData);
+    createUser();
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
       <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
-
-        <h1 className="text-2xl font-bold text-center text-gray-800 mb-2">
+        <h1 className="text-2xl font-bold text-center mb-6">
           Create Account
         </h1>
 
-        <p className="text-center text-gray-500 mb-6">
-          Register for the hospital management system
-        </p>
-
         <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            name="username"
+            placeholder="Username"
+            value={formData.username}
+            onChange={handleChange}
+            required
+            className="w-full border p-2 rounded"
+          />
 
-          {/* Username */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Username
-            </label>
+          <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+            className="w-full border p-2 rounded"
+          />
 
-            <input
-              type="text"
-              name="username"
-              value={formData.username}
-              onChange={handleChange}
-              placeholder="Enter username"
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          {/* Email */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email
-            </label>
-
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter email"
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          {/* Password */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Enter password"
-              required
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          {/* Role */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Role
-            </label>
-
-            <select
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="PATIENT">Patient</option>
-              <option value="DOCTOR">Doctor</option>
-              <option value="NURSE">Nurse</option>
-            </select>
-          </div>
-
-          {/* Image */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Profile Image
-            </label>
-
-            <input
-              type="file"
-              name="image"
-              accept="image/*"
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2"
-            />
-          </div>
-
-          {/* Submit */}
-          <button
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            value={formData.password}
+            onChange={handleChange}
+            required
+            className="w-full border p-2 rounded"
+          />
           
+          <input
+            type="number"
+            name="age"
+            placeholder="Age"
+            value={formData.age}
+            onChange={handleChange}
+            required
+            className="w-full border p-2 rounded"
+          />
+          
+          <label htmlFor="gender">Date Of Birth</label>
+           <input
+            type="date"
+            name="date"
+            placeholder="date"
+            value={formData.date
+            }
+            onChange={handleChange}
+            required
+            className="w-full border p-2 rounded"
+          />
+          <div>
+          <label htmlFor="gender">Gender</label>
+
+          <select
+            id="gender"
+            name="gender"
+            value={formData.gender}
+            onChange={handleChange}
+            required
+          >
+            <option value="">Select Gender</option>
+            <option value="MALE">Male</option>
+            <option value="FEMALE">Female</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+
+          <input
+            type="file"
+            name="image"
+            accept="image/*"
+            onChange={handleChange}
+            className="w-full border p-2 rounded"
+          />
+
+          <button
             type="submit"
-            className="w-full bg-blue-600 text-white py-2.5 rounded-lg font-medium hover:bg-blue-700 transition"
+            className="w-full bg-blue-600 text-white p-2 rounded"
           >
             Create Account
           </button>
-
         </form>
       </div>
     </div>
@@ -158,4 +152,3 @@ const createUser=async()=>{
 }
 
 export default Register;
-

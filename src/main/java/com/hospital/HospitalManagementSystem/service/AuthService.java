@@ -2,11 +2,15 @@ package com.hospital.HospitalManagementSystem.service;
 
 import com.hospital.HospitalManagementSystem.DtoRequest.LoginRequestDto;
 import com.hospital.HospitalManagementSystem.DtoRequest.SignUpDto;
+import com.hospital.HospitalManagementSystem.DtoRequest.SignUpRequestDto;
 import com.hospital.HospitalManagementSystem.DtoResponse.LoginResponseDto;
 import com.hospital.HospitalManagementSystem.DtoResponse.SignResponseDto;
+import com.hospital.HospitalManagementSystem.Entity.PatientEntity;
+import com.hospital.HospitalManagementSystem.Entity.Role;
 import com.hospital.HospitalManagementSystem.Entity.UserEntity;
 import com.hospital.HospitalManagementSystem.Entity.UserPrincipal;
 import com.hospital.HospitalManagementSystem.Security.AuthUtil;
+import com.hospital.HospitalManagementSystem.repository.PatientRepository;
 import com.hospital.HospitalManagementSystem.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -31,7 +36,8 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
    private final AuthUtil authUtil;
     private final PasswordEncoder passwordEncoder;
-
+    private final PatientRepository patientRepository;
+   @Autowired
    UserRepository userRepository;
     public LoginResponseDto login(LoginRequestDto loginRequestDto) {
         Authentication authentication = authenticationManager.authenticate(
@@ -48,7 +54,7 @@ public class AuthService {
         return new LoginResponseDto(token,userEntity.getId());
     }
 
-    public SignResponseDto signUp(  SignUpDto signRequestDto,
+    public SignResponseDto signUp(  SignUpRequestDto signRequestDto,
                                     MultipartFile image) {
         UserEntity user=userRepository.findByUsername(signRequestDto.getUsername()).orElse(null);
         if(user!=null){
@@ -91,8 +97,20 @@ public class AuthService {
         } catch (IOException e) {
             throw new RuntimeException("Could not save image", e);
         }
-        System.out.println("Image: " + image.getOriginalFilename());
-        user=userRepository.save( UserEntity.builder().username(signRequestDto.getUsername()).email(signRequestDto.getEmail()).password(passwordEncoder.encode(signRequestDto.getPassword())).role(signRequestDto.getRole()).imageUrl( imageUrl ).build());
+        if (image != null && !image.isEmpty()) {
+            System.out.println("Image: " + image.getOriginalFilename());
+        }
+        user=userRepository.save( UserEntity.builder().username(signRequestDto.getUsername())
+                .email(signRequestDto.getEmail())
+                .password(passwordEncoder.encode(signRequestDto.getPassword())).
+                roles(Set.of(Role.PATIENT)).imageUrl( imageUrl ).build());
+
+        PatientEntity patientEntity = PatientEntity.builder().name(signRequestDto.getUsername())
+                .email(signRequestDto.getEmail()).age(signRequestDto.getAge()).phone(signRequestDto.getPhone()).
+                gender(signRequestDto.getGender()).
+
+                user(user).build();
+        patientRepository.save(patientEntity);
         return new SignResponseDto(user.getId(),user.getUsername());
     }
 }

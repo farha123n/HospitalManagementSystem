@@ -3,7 +3,10 @@ package com.hospital.HospitalManagementSystem.Entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashSet;
 import java.util.List;
@@ -11,10 +14,13 @@ import java.util.Set;
 
 @Data
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class PatientEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+
+    private long id;
     @NotBlank
     String name;
     Integer age;
@@ -26,7 +32,7 @@ public class PatientEntity {
     @ManyToMany(mappedBy = "patients")
     private Set<DoctorEntity> doctors = new HashSet<>();
     @OneToOne
-    @JoinColumn(name = "user_id", unique = true)
+    @MapsId
     private UserEntity user;
 
     @OneToOne(cascade = CascadeType.ALL,orphanRemoval = true)

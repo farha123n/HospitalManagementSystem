@@ -10,6 +10,9 @@ import Home from './Home.jsx';
 import Login from './Login.jsx';
 import Layout from './Layout.jsx';
 import Register from './Register.jsx';
+import ViewUser from './ViewUser.jsx';
+import MyProfile from './MyProfile.jsx';
+import Doctor from './Doctor.jsx';
 const router = createBrowserRouter([
    {
     path: "/",
@@ -26,6 +29,17 @@ const router = createBrowserRouter([
       {
         path:'/register',
         element:<Register></Register>
+      },
+      {
+        path:"/user",
+        element:<ViewUser></ViewUser>
+      },
+      {
+        path:"/user/profile/",
+        element:<MyProfile></MyProfile>
+      },{
+        path:"/doctor",
+        element:<Doctor></Doctor>
       }
     ],
   },

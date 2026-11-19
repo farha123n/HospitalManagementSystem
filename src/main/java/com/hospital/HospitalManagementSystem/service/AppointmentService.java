@@ -83,5 +83,10 @@ public class AppointmentService {
             throw new RuntimeException(e);
         }
     }
+    public List<AppointmentEntity> getDoctorThroughId(long id){
+        List<AppointmentEntity> appointmentEntities=appointmentRepository.findByDoctorEntity_Id(id);
+        return appointmentEntities;
+
+    }
 
 }

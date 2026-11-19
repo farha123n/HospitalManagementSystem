@@ -1,12 +1,16 @@
 
+import axios from "axios";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import Cookies from "universal-cookie";
 
 function Login() {
   const [formData, setFormData] = useState({
-    email: "",
+    username: "",
     password: "",
   });
+   const cookies=new Cookies();
+   const navigate=useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -17,11 +21,26 @@ function Login() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async(e) => {
     e.preventDefault();
 
     console.log(formData);
+  try {
+      const response = await axios.post(
+        "http://localhost:8081/auth/login",
+        formData
+      );
 
+      console.log("Login successful:", response.data);
+      const token=response.data.jwt;
+      cookies.set("token",token);
+      console.log(token," token")
+      alert("Login successful");
+      navigate("/user/profile");
+    } catch (error) {
+      console.error("Login failed:", error.response?.status);
+      console.error("Server response:", error.response?.data);
+    }
     // Later:
     // Send login request to your Spring Boot backend
   };
@@ -56,15 +75,17 @@ function Login() {
           {/* Email */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email
+              User Name
             </label>
 
             <input
-              type="email"
-              name="email"
-              value={formData.email}
+              type="text"
+              name="username"
+              value={formData.username
+              
+              }
               onChange={handleChange}
-              placeholder="Enter your email"
+              placeholder="Enter your userName"
               required
               className="w-full border border-gray-300 rounded-lg px-4 py-3
                          focus:outline-none focus:ring-2 focus:ring-blue-500"

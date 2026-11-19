@@ -3,7 +3,10 @@ package com.hospital.HospitalManagementSystem.DtoResponse;
 public record DoctorResponse(
         Long id,
 
+        String username,
         String speciality,
-        String phone
+        String education,
+        String phoneNumber,
+        String imageUrl
 ) {
 }

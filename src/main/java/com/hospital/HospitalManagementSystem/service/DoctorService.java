@@ -1,48 +1,80 @@
 package com.hospital.HospitalManagementSystem.service;
 
 import com.hospital.HospitalManagementSystem.DtoRequest.DoctorRequest;
-import com.hospital.HospitalManagementSystem.DtoRequest.UserRequest;
+import com.hospital.HospitalManagementSystem.DtoRequest.OnBoardRequestDto;
 import com.hospital.HospitalManagementSystem.DtoResponse.DoctorResponse;
-import com.hospital.HospitalManagementSystem.DtoResponse.UserResponse;
 import com.hospital.HospitalManagementSystem.Entity.DoctorEntity;
+import com.hospital.HospitalManagementSystem.Entity.PatientEntity;
+import com.hospital.HospitalManagementSystem.Entity.Role;
 import com.hospital.HospitalManagementSystem.Entity.UserEntity;
 import com.hospital.HospitalManagementSystem.repository.DoctorRepository;
+import com.hospital.HospitalManagementSystem.repository.PatientRepository;
 import com.hospital.HospitalManagementSystem.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @RequiredArgsConstructor
 @Service
 public class DoctorService {
    private final DoctorRepository doctorRepository;
    private  final UserRepository userRepository;
+   private final PatientRepository patientRepository;
    public DoctorResponse toResponse(DoctorEntity doctor) {
       return new DoctorResponse(
               doctor.getId(),
-
+              doctor.getName(),
+              doctor.getImgUrl(),
               doctor.getSpeciality(),
-              doctor.getPhone()
+              doctor.getPhone(),
+              doctor.getEducation()
       );
    }
    public DoctorEntity toEntity(DoctorRequest request) {
-      DoctorEntity doctor = new DoctorEntity();
+      return DoctorEntity.builder()
+              .phone(request.phone())
+              .speciality(request.speciality())
+              .education(request.education())
+              .build();
 
 
-      doctor.setPhone(request.phone());
-      doctor.setSpeciality(request.speciality());
 
-
-      return doctor;
    }
-   public DoctorEntity createDoctor(Long userId,DoctorRequest request){
+   @Transactional
+   public DoctorEntity createDoctor(Long userId, DoctorRequest request) {
+
       UserEntity user = userRepository.findById(userId)
               .orElseThrow(() -> new RuntimeException("User not found"));
+
+      if (user.getRoles().contains(Role.DOCTOR)) {
+         throw new RuntimeException("User is already a doctor");
+      }
+
+      PatientEntity patient = patientRepository.findById(userId)
+              .orElse(null);
+
+      if (patient != null) {
+         user.setPatient(null);
+         patientRepository.delete(patient);
+         patientRepository.flush();
+      }
+
+
+      System.out.println("DTO education: " + request.education());
+
       DoctorEntity doctor = toEntity(request);
+
+      System.out.println("Entity education: " + doctor.getEducation());
       doctor.setUser(user);
       doctor.setName(user.getUsername());
-    return  doctorRepository.save(doctor);
+      doctor.setImgUrl(user.getImageUrl());
+      user.setRoles(Set.of(Role.DOCTOR));
+
+      return doctorRepository.save(doctor);
    }
    public List<DoctorResponse> getAllDoctor(){
       List<DoctorEntity> doctors=doctorRepository.findAll();
@@ -75,5 +107,21 @@ public class DoctorService {
       } catch (Exception e) {
          throw new RuntimeException(e);
       }
+   }
+   public DoctorEntity onBoard(OnBoardRequestDto onBoardRequestDto){
+      UserEntity user=userRepository.findById(onBoardRequestDto.getUserId()).orElseThrow();
+      if(doctorRepository.existsById(onBoardRequestDto.getUserId())){
+         throw new IllegalArgumentException("doctor already exist");
+      }
+      user.setRoles(Set.of(Role.DOCTOR));
+
+      userRepository.save(user);
+      DoctorEntity doctor=DoctorEntity.builder().
+              name(onBoardRequestDto.getName()).
+              speciality(onBoardRequestDto.getSpecialization()).
+             user(user)
+
+              .build();
+      return doctor;
    }
 }

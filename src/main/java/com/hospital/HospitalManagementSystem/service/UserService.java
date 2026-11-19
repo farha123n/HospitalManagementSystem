@@ -10,6 +10,7 @@ import org.springframework.beans.factory.config.CustomEditorConfigurer;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 
 @RequiredArgsConstructor
 @Service
@@ -23,7 +24,7 @@ public class UserService {
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
-                user.getRole()
+                user.getRoles()
         );
     }
 
@@ -33,7 +34,7 @@ public class UserService {
         user.setUsername(request.username());
         user.setPassword(request.password());
         user.setEmail(request.email());
-        user.setRole(request.role());
+        user.setRoles(request.role());
 
         return user;
     }
@@ -71,7 +72,7 @@ public class UserService {
         user.setUsername(request.username());
         user.setEmail(request.email());
         user.setPassword(request.password());
-        user.setRole(request.role());
+        user.setRoles(request.role());
 
         userRepository.save(user);
 

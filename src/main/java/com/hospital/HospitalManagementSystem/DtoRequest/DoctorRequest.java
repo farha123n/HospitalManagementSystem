@@ -4,6 +4,7 @@ public record DoctorRequest(
 
         String speciality,
         String phone,
-        Long userId
+        Long userId,
+        String education
 ) {
 }

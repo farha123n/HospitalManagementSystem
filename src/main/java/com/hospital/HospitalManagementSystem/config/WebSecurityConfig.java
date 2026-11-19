@@ -1,11 +1,16 @@
 
 package com.hospital.HospitalManagementSystem.config;
 
+import com.hospital.HospitalManagementSystem.Entity.Role;
 import com.hospital.HospitalManagementSystem.Security.JwtAuthFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -14,15 +19,18 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
     @EnableWebSecurity
 @RequiredArgsConstructor
+@Slf4j
     public class WebSecurityConfig {
         @Bean
         public PasswordEncoder passwordEncoder() {
@@ -34,6 +42,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
             http
+                    .cors(Customizer.withDefaults())
                     .csrf(csrf -> csrf.disable())
                     .authorizeHttpRequests(request -> request
                             .requestMatchers(
@@ -43,12 +52,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
                                     "/about",
                                     "/contact",
                                     "/css/**",
-                                    "/js/**"
+                                    "/doctor/**"
+
                             ).permitAll()
-                            .requestMatchers("/admin/**").hasRole("ADMIN")
-                            .requestMatchers("/doctor/**").hasRole("DOCTOR")
-                            .requestMatchers("/receptionist/**").hasRole("RECEPTIONIST")
-                            .requestMatchers("/patient/**").hasRole("PATIENT")
+                            .requestMatchers("/admin/**").hasRole(Role.ADMIN.name())
+                            .requestMatchers("crud/doctor").hasAnyRole(Role.DOCTOR.name(),Role.ADMIN.name())
+                            .requestMatchers("/patient/**").hasRole(Role.PATIENT.name())
                             .anyRequest().authenticated()
 
                     )
@@ -56,7 +65,25 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
                             session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                     )
                     . addFilterBefore(jwtAuthFilter,
-                    UsernamePasswordAuthenticationFilter.class);
+                    UsernamePasswordAuthenticationFilter.class)
+                    .exceptionHandling(exceptionConfig ->
+                            exceptionConfig.accessDeniedHandler(
+                                    (HttpServletRequest request,
+                                     HttpServletResponse response,
+
+                                     AccessDeniedException exception) -> {
+
+                                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                                        response.setContentType("application/json");
+
+                                        response.getWriter().write(
+                                                "{\"error\":\"Access Denied\",\"message\":\"You don't have permission to access this resource\"}"
+                                        );
+                                    }
+                            )
+                    )
+
+            ;
 
             return http.build();
         }
