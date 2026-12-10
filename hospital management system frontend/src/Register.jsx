@@ -3,27 +3,27 @@ import axios from "axios";
 import { useState } from "react";
 
 function Register() {
-  const [formData, setFormData] = useState({
-    username: "",
-    email: "",
-    password: "",
-  
-    image: null,
-    gender:"",
-    age:"",
-    phone:""
-  });
+const [formData, setFormData] = useState({
+  username: "",
+  email: "",
+  password: "",
+  image: null,
+  gender: "",
+  age: "",
+  phone: "",
+  dateOfBirth: "",
+});
 
   const createUser = async () => {
     const data = new FormData();
-
+    
     data.append("username", formData.username);
     data.append("email", formData.email);
     data.append("password", formData.password);
    
     data.append("gender", formData.gender);
     data.append("age", formData.age);
-    
+ 
 
     if (formData.image) {
       data.append("image", formData.image);
@@ -103,13 +103,12 @@ function Register() {
             className="w-full border p-2 rounded"
           />
           
-          <label htmlFor="gender">Date Of Birth</label>
-           <input
+        <label htmlFor="dateOfBirth">Date of Birth</label>
+          <input
             type="date"
-            name="date"
-            placeholder="date"
-            value={formData.date
-            }
+            id="dateOfBirth"
+            name="dateOfBirth"
+            value={formData.dateOfBirth}
             onChange={handleChange}
             required
             className="w-full border p-2 rounded"

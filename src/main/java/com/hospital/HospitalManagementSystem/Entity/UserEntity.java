@@ -59,6 +59,7 @@ public class UserEntity implements UserDetails {
     private DoctorEntity doctor;
     private String imageUrl;
 
+
     public String getImageUrl() {
         return imageUrl;
     }

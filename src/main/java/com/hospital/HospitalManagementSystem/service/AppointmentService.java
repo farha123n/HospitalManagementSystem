@@ -2,6 +2,7 @@ package com.hospital.HospitalManagementSystem.service;
 
 import com.hospital.HospitalManagementSystem.DtoRequest.AppointmentRequest;
 import com.hospital.HospitalManagementSystem.DtoResponse.AppointmentResponse;
+import com.hospital.HospitalManagementSystem.Entity.AppoinmentStatus;
 import com.hospital.HospitalManagementSystem.Entity.AppointmentEntity;
 import com.hospital.HospitalManagementSystem.Entity.DoctorEntity;
 import com.hospital.HospitalManagementSystem.Entity.PatientEntity;
@@ -23,16 +24,16 @@ public class AppointmentService {
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
     @Transactional
-    public AppointmentResponse createAppointment(AppointmentRequest request) {
+    public AppointmentResponse createAppointment(String username,long d_id,AppointmentRequest request) {
 
-        DoctorEntity doctor = doctorRepository.findById(request.doctorId())
+        DoctorEntity doctor = doctorRepository.findById(d_id)
                 .orElseThrow(() -> new RuntimeException("Doctor not found"));
 
-        PatientEntity patient = patientRepository.findById(request.patientId())
+        PatientEntity patient = patientRepository.findByName(username)
                 .orElseThrow(() -> new RuntimeException("Patient not found"));
 
         AppointmentEntity appointment = AppointmentMapper.toEntity(request);
-
+        System.out.println(doctor.getName());
         appointment.setDoctorEntity(doctor);
         appointment.setPatientEntity(patient);
           patient.getAppointmentEntities().add(appointment);
@@ -67,7 +68,7 @@ public class AppointmentService {
 
         entity.setDoctorEntity(doctor);
         entity.setPatientEntity(patient);
-         entity.setStatus(request.status());
+         entity.setStatus(AppoinmentStatus.SCHEDULED);
          entity.setTime(request.time());
          entity.setDate(request.date());
         appointmentRepository.save(entity);

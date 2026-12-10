@@ -23,6 +23,7 @@ public interface AppointmentRepository extends JpaRepository<AppointmentEntity,L
             Long doctorId,
             AppoinmentStatus status
     );
+    void deleteByDoctorEntity_Id(Long doctorId);
 
 
 }

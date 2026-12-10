@@ -15,20 +15,24 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/")
+@RequestMapping("/d")
 @RequiredArgsConstructor
 public class DoctorController{
   private final  DoctorService doctorService;
  private final AppointmentService appointmentService;
-  @PostMapping("/admin/d/{id}/")
+  @PostMapping("/admin/d/{id}")
     public DoctorEntity createDoctorProfile(@PathVariable long id,@RequestBody DoctorRequest request){
       System.out.println("doctor reached");
       return doctorService.createDoctor(id,request);
   }
   @GetMapping("/doctor")
   List<DoctorResponse> getAllDoctor(){
-   return doctorService.getAllDoctor();
+   return doctorService.getAllDoctors();
   }
+    @GetMapping("/admin/doctor")
+    List<DoctorResponse> getAllDoctors(){
+        return doctorService.getAllDoctors();
+    }
   @GetMapping("/appointment")
     public List<AppointmentEntity> getAllDoctorInfo(){
     UserEntity user= (UserEntity) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -39,12 +43,13 @@ public class DoctorController{
     public DoctorResponse getDoctorInfo(@PathVariable Long id){
       return doctorService.getDoctorsById(id);
   }
-  @PutMapping("/{id}")
+  @PutMapping("/admin/{id}")
     public String updateDoctorInfo(@PathVariable Long id,@RequestBody DoctorRequest request){
       return doctorService.UpdateDoctorInfo(id,request);
   }
-  @DeleteMapping("/{id}")
+  @DeleteMapping("/admin/{id}")
     public String deleteADoctorProfile(@PathVariable Long id){
+      System.out.println("delete reached");
       return doctorService.delete(id);
   }
 

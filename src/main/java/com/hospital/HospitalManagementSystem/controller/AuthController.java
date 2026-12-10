@@ -34,6 +34,7 @@ public class AuthController {
     ) {
 
         System.out.println("REGISTER CONTROLLER REACHED");
+
         return ResponseEntity.ok(
                 authService.signUp(signRequestDto, image)
         );

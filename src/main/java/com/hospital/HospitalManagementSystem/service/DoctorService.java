@@ -7,6 +7,7 @@ import com.hospital.HospitalManagementSystem.Entity.DoctorEntity;
 import com.hospital.HospitalManagementSystem.Entity.PatientEntity;
 import com.hospital.HospitalManagementSystem.Entity.Role;
 import com.hospital.HospitalManagementSystem.Entity.UserEntity;
+import com.hospital.HospitalManagementSystem.repository.AppointmentRepository;
 import com.hospital.HospitalManagementSystem.repository.DoctorRepository;
 import com.hospital.HospitalManagementSystem.repository.PatientRepository;
 import com.hospital.HospitalManagementSystem.repository.UserRepository;
@@ -14,6 +15,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -24,6 +26,7 @@ public class DoctorService {
    private final DoctorRepository doctorRepository;
    private  final UserRepository userRepository;
    private final PatientRepository patientRepository;
+   private final AppointmentRepository appointmentRepository;
    public DoctorResponse toResponse(DoctorEntity doctor) {
       return new DoctorResponse(
               doctor.getId(),
@@ -76,9 +79,19 @@ public class DoctorService {
 
       return doctorRepository.save(doctor);
    }
-   public List<DoctorResponse> getAllDoctor(){
-      List<DoctorEntity> doctors=doctorRepository.findAll();
-      return  doctors.stream().map(doctor->toResponse(doctor)).toList();
+   public List<DoctorResponse> getAllDoctors() {
+
+      return doctorRepository.findAll()
+              .stream()
+              .map(doctor -> new DoctorResponse(
+                      doctor.getId(),
+                      doctor.getUser().getUsername(),
+                      doctor.getSpeciality(),  // Important
+                      doctor.getEducation(),
+                      doctor.getPhone(),
+                      doctor.getUser().getImageUrl()
+              ))
+              .toList();
    }
    public DoctorResponse getDoctorsById(Long id){
       DoctorEntity doctor=doctorRepository.findById(id).orElseThrow(() -> new RuntimeException("Doctor not found"));
@@ -100,13 +113,33 @@ public class DoctorService {
       }
 
    }
-   public String delete(Long id){
-      try{
-         doctorRepository.deleteById(id);
-         return "This doctor info deleted successfully";
-      } catch (Exception e) {
-         throw new RuntimeException(e);
+   @Transactional
+   public String delete(Long id) {
+      DoctorEntity doctor = doctorRepository.findById(id)
+              .orElseThrow(() -> new RuntimeException("Doctor not found"));
+
+      UserEntity user = doctor.getUser();
+
+      // 1. Delete appointments
+      appointmentRepository.deleteByDoctorEntity_Id(id);
+
+      // 2. Remove the doctor from each patient (the owning side)
+      for (PatientEntity patient : new ArrayList<>(doctor.getPatients())) {
+         patient.getDoctors().remove(doctor);
       }
+      doctor.getPatients().clear();
+
+      // 3. Break the doctor <-> user link
+      if (user != null) {
+         user.setDoctor(null);   // only if UserEntity has a doctor field
+         doctor.setUser(null);
+      }
+
+      doctorRepository.delete(doctor);
+      if (user != null) {
+         userRepository.delete(user);
+      }
+      return "Doctor deleted successfully";
    }
    public DoctorEntity onBoard(OnBoardRequestDto onBoardRequestDto){
       UserEntity user=userRepository.findById(onBoardRequestDto.getUserId()).orElseThrow();

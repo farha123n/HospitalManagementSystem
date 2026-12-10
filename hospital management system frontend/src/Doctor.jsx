@@ -12,36 +12,32 @@ const Doctor = () => {
     const token = cookies.get("token");
 
     console.log("Selected user:", user);
+const handleSubmit = async (e) => {
+  e.preventDefault();
+   console.log("NEW Doctor.jsx running");
+  const formData = new FormData(e.currentTarget);
+  const phone = formData.get("phone") ?? "";
+  const speciality = formData.get("speciality") ?? "";
+  const education = formData.get("education") ?? "";
 
-    const handleSubmit= async (e) => {
-          e.preventDefault()
-        const form = e.target;
-        
-        const speciality=form.speciality.value
-        const education=form.education.value
-        console.log(education)
-        try {
-            const response = await axios.post(
-    `http://localhost:8081/admin/d/${user.id}/`,
-    {
-        phone,speciality,education
-    
-    },
-    {
-        headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-        }
-    }
+  console.log({ phone, speciality, education });
 
-            );
+  if (!user) {
+    console.error("No user selected – open this page from the user list");
+    return;
+  }
 
-            console.log(response.data);
-
-        } catch (error) {
-            console.log(error);
-        }
-    };
+  try {
+    const response = await axios.post(
+      `http://localhost:8081/d/admin/d/${user.id}`,
+      { phone, speciality, education },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    console.log(response.data);
+  } catch (error) {
+    console.error(error.response?.status, error.response?.data);
+  }
+};
 
    
 

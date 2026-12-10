@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -52,14 +53,37 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
                                     "/about",
                                     "/contact",
                                     "/css/**",
-                                    "/doctor/**"
+                                    "/uploads/**"
 
                             ).permitAll()
-                            .requestMatchers("/admin/**").hasRole(Role.ADMIN.name())
-                            .requestMatchers("crud/doctor").hasAnyRole(Role.DOCTOR.name(),Role.ADMIN.name())
-                            .requestMatchers("/patient/**").hasRole(Role.PATIENT.name())
-                            .anyRequest().authenticated()
 
+                            // Public doctor directory
+                            .requestMatchers(HttpMethod.GET, "/d/doctor").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/d/{id}").permitAll()
+
+                            // Admin creates doctor profiles
+                            .requestMatchers(HttpMethod.POST, "/d/admin/d/**")
+                            .hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.POST, "/appointment/{id}")
+                            .hasAnyRole("PATIENT", "ADMIN")
+                            // Doctor appointments
+                            .requestMatchers(HttpMethod.GET, "/d/appointment")
+                            .hasRole("PATIENT")
+
+                            // Doctor management
+                            .requestMatchers(HttpMethod.PUT, "/d/**")
+                            .hasRole("ADMIN")
+
+                            .requestMatchers(HttpMethod.DELETE, "/d/**")
+                            .hasRole("ADMIN")
+
+                            .requestMatchers("/d/admin/**")
+                            .hasRole("ADMIN")
+
+                            .requestMatchers("/patient/**")
+                            .hasRole("PATIENT")
+
+                            .anyRequest().authenticated()
                     )
                     .sessionManagement(session ->
                             session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)

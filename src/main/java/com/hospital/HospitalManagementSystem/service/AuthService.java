@@ -101,7 +101,7 @@ public class AuthService {
             System.out.println("Image: " + image.getOriginalFilename());
         }
         user=userRepository.save( UserEntity.builder().username(signRequestDto.getUsername())
-                .email(signRequestDto.getEmail())
+                .email(signRequestDto.getEmail()).date_of_birth(signRequestDto.getDateOfBirth())
                 .password(passwordEncoder.encode(signRequestDto.getPassword())).
                 roles(Set.of(Role.PATIENT)).imageUrl( imageUrl ).build());
 
@@ -113,4 +113,48 @@ public class AuthService {
         patientRepository.save(patientEntity);
         return new SignResponseDto(user.getId(),user.getUsername());
     }
+
+    private String uploadImage(MultipartFile image) {
+
+        try {
+            if (image == null || image.isEmpty()) {
+                return null;
+            }
+
+            // Validate image type
+            String contentType = image.getContentType();
+
+            if (contentType == null ||
+                    !contentType.startsWith("image/")) {
+                throw new RuntimeException("Only image files are allowed");
+            }
+
+            // Generate unique filename
+            String originalName = image.getOriginalFilename();
+            String extension = "";
+
+            if (originalName != null && originalName.contains(".")) {
+                extension = originalName.substring(
+                        originalName.lastIndexOf(".")
+                ).toLowerCase();
+            }
+
+            String fileName = UUID.randomUUID() + extension;
+
+            // Create uploads folder
+            Path uploadPath = Paths.get("uploads");
+            Files.createDirectories(uploadPath);
+
+            // Save image
+            Path filePath = uploadPath.resolve(fileName);
+
+            Files.copy(image.getInputStream(), filePath);
+
+            return fileName;
+
+        } catch (IOException e) {
+            throw new RuntimeException("Image upload failed", e);
+        }
+    }
+
 }

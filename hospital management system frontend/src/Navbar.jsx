@@ -12,6 +12,7 @@ const Navbar = () => {
                     <li className='text-gray-400 font-semibold text-xl px-1'><Link to="/patients">Patients</Link></li>
                     <li className='text-gray-400 font-semibold text-xl px-1'><Link to="/appointment">Appointments</Link></li>
                     <li className='text-gray-400 font-semibold text-xl px-1'><Link to='/medicalRecord'>Medical Records</Link></li>
+                     <li className='text-gray-400 font-semibold text-xl px-1'><Link to='/crudDoctor'>Crud Doctor</Link></li>
                 </ul>
             </div>
             <div className='p-4'> 
