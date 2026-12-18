@@ -2,19 +2,21 @@ package com.hospital.HospitalManagementSystem.service;
 
 import com.hospital.HospitalManagementSystem.DtoRequest.AppointmentRequest;
 import com.hospital.HospitalManagementSystem.DtoResponse.AppointmentResponse;
-import com.hospital.HospitalManagementSystem.Entity.AppoinmentStatus;
-import com.hospital.HospitalManagementSystem.Entity.AppointmentEntity;
-import com.hospital.HospitalManagementSystem.Entity.DoctorEntity;
-import com.hospital.HospitalManagementSystem.Entity.PatientEntity;
+import com.hospital.HospitalManagementSystem.Entity.*;
 import com.hospital.HospitalManagementSystem.Mapper.AppointmentMapper;
 import com.hospital.HospitalManagementSystem.repository.AppointmentRepository;
 import com.hospital.HospitalManagementSystem.repository.DoctorRepository;
 import com.hospital.HospitalManagementSystem.repository.PatientRepository;
+import com.hospital.HospitalManagementSystem.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,22 +25,29 @@ public class AppointmentService {
 
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
+    private final UserRepository userRepository;
     @Transactional
-    public AppointmentResponse createAppointment(String username,long d_id,AppointmentRequest request) {
+    public AppointmentResponse createAppointment(String username, Long doctorId,
+                                                 AppointmentRequest request) {
 
-        DoctorEntity doctor = doctorRepository.findById(d_id)
-                .orElseThrow(() -> new RuntimeException("Doctor not found"));
+        DoctorEntity doctor = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Doctor not found with id: " + doctorId));
 
-        PatientEntity patient = patientRepository.findByName(username)
-                .orElseThrow(() -> new RuntimeException("Patient not found"));
+        UserEntity user=userRepository.findByUsername(username).orElseThrow();
+        PatientEntity patient = patientRepository.findByUser(user).orElseThrow();
+
 
         AppointmentEntity appointment = AppointmentMapper.toEntity(request);
-        System.out.println(doctor.getName());
         appointment.setDoctorEntity(doctor);
         appointment.setPatientEntity(patient);
-          patient.getAppointmentEntities().add(appointment);
-        AppointmentEntity saved = appointmentRepository.save(appointment);
 
+        if (patient.getAppointmentEntities() == null) {
+            patient.setAppointmentEntities(new ArrayList<>());
+        }
+        patient.getAppointmentEntities().add(appointment);
+
+        AppointmentEntity saved = appointmentRepository.save(appointment);
         return AppointmentMapper.toResponse(saved);
     }
     @Transactional

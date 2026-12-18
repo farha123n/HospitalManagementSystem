@@ -38,7 +38,8 @@ public class PatientEntity {
     @OneToOne(cascade = CascadeType.ALL,orphanRemoval = true)
     @JoinColumn(name="insurance_id")
     private  InsuranceEntity insurance;
-
+    @OneToMany(mappedBy = "patientEntity")
+    private List<MedicalRecord> medicalRecord;
     @OneToMany(mappedBy = "patientEntity",fetch = FetchType.LAZY,cascade ={ CascadeType.REMOVE},orphanRemoval = true)
     private List<AppointmentEntity> appointmentEntities;
 }

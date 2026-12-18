@@ -27,14 +27,26 @@ public class DoctorService {
    private  final UserRepository userRepository;
    private final PatientRepository patientRepository;
    private final AppointmentRepository appointmentRepository;
+   // Order must match DoctorResponse: id, username, speciality, education, phone, imageUrl
    public DoctorResponse toResponse(DoctorEntity doctor) {
+      UserEntity user = doctor.getUser();
+
+      String name = (doctor.getName() != null && !doctor.getName().isBlank())
+              ? doctor.getName()
+              : (user != null ? user.getUsername() : null);
+
+      String image = (user != null && user.getImageUrl() != null)
+              ? user.getImageUrl()
+              : doctor.getImgUrl();
+
       return new DoctorResponse(
               doctor.getId(),
-              doctor.getName(),
-              doctor.getImgUrl(),
+              doctor.getName() != null ? doctor.getName() : doctor.getUser().getUsername(),
+
               doctor.getSpeciality(),
+              doctor.getEducation(),
               doctor.getPhone(),
-              doctor.getEducation()
+              image
       );
    }
    public DoctorEntity toEntity(DoctorRequest request) {
@@ -83,14 +95,7 @@ public class DoctorService {
 
       return doctorRepository.findAll()
               .stream()
-              .map(doctor -> new DoctorResponse(
-                      doctor.getId(),
-                      doctor.getUser().getUsername(),
-                      doctor.getSpeciality(),  // Important
-                      doctor.getEducation(),
-                      doctor.getPhone(),
-                      doctor.getUser().getImageUrl()
-              ))
+              .map(this::toResponse)
               .toList();
    }
    public DoctorResponse getDoctorsById(Long id){
@@ -102,9 +107,12 @@ public class DoctorService {
       if(doctor==null){
          return "no doctor found";
       }
-      
-      doctor.setSpeciality(request.speciality());
-      doctor.setPhone(request.phone());
+      // Only overwrite a field when a real value was sent
+      if (hasText(request.name()))       doctor.setName(request.name());
+      if (hasText(request.speciality())) doctor.setSpeciality(request.speciality());
+      if (hasText(request.education()))  doctor.setEducation(request.education());
+      if (hasText(request.phone()))      doctor.setPhone(request.phone());
+
       try{
          doctorRepository.save(doctor);
          return "doctor info updated successfully";
@@ -113,6 +121,10 @@ public class DoctorService {
       }
 
    }
+   private boolean hasText(String value) {
+      return value != null && !value.isBlank();
+   }
+
    @Transactional
    public String delete(Long id) {
       DoctorEntity doctor = doctorRepository.findById(id)
@@ -152,7 +164,7 @@ public class DoctorService {
       DoctorEntity doctor=DoctorEntity.builder().
               name(onBoardRequestDto.getName()).
               speciality(onBoardRequestDto.getSpecialization()).
-             user(user)
+              user(user)
 
               .build();
       return doctor;

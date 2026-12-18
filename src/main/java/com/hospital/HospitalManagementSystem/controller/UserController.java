@@ -33,15 +33,15 @@ public class UserController {
         return userService.getAllUser();
     }
     @GetMapping("/{id}")
-    public UserResponse getUserById(@RequestParam Long id){
+    public UserResponse getUserById(@PathVariable Long id){
         return userService.getUser(id);
     }
     @PutMapping("/{id}")
-    public String updateUser(@RequestParam Long id,@RequestBody UserRequest userRequest){
+    public String updateUser(@PathVariable Long id,@RequestBody UserRequest userRequest){
         return userService.updateUser(id,userRequest);
     }
     @DeleteMapping("/{id}")
-    public String deleteUser(@RequestParam Long id){
+    public String deleteUser(@PathVariable Long id){
         return userService.deleteUser(id);
     }
 

@@ -31,45 +31,52 @@ const ViewUser = () => {
         }
 
     }
+    const updateUser=async()=>{
+
+    }
    
     useEffect(()=>{
      fetchAllUsers()
     },[])
     return (
-        <>
-          <div>
-            this is view users page
+        <div className='p-4'>
+        <p className='text-gray-600 font-light text-sm '>User/patient</p>
+          <div className='font-bold text-3xl p-0.5'>
+            Patient
         </div>
-        <ul>
-            {users.length}
+        <p className='text-gray-600 font-light text-sm '>
+            edit,view or delete user or promote to doctor
+        </p>
+        <ul className='m-2'>
+          total patient  {users.length}
         </ul>
-        <table>
+        <table className='m-auto bg-blue-100 p-3'>
                   <thead>
             <tr>
-                <th >User ID</th>
-                <th>User Name</th>
-                <th>Email</th>
+                <th className='w-4xl text-center p-2' >Patient ID</th>
+                <th className='w-4xl text-center p-2'>Patient Name</th>
+                <th className='w-4xl text-center p-2'>Email</th>
                 
-                <th>Action</th>
-                <th>Change to Doctor</th>
+                <th className='w-4xl text-center p-2'>Action</th>
+                <th className='w-4xl text-center p-2'>Change to Doctor</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody className='bg-blue-50'>
     {users.map(user => (
-        <tr key={user.id}>
-            <td>{user.id}</td>
-            <td>{user.username}</td>
-            <td>{user.email}</td>
+        <tr className='text-center' key={user.id}>
+            <td className='text-center'>{user.id}</td>
+            <td className='text-center'>{user.username}</td>
+            <td className='text-center'>{user.email}</td>
 
             <td>
                 <button onClick={() => handleEdit(user.id)}>
-                    Edit
+                   <Link to={`/edit/${user.id}`}>Edit</Link> 
                 </button>
-
+                  <p></p>
                 <button onClick={() => handleDelete(user.id)}>
                     Delete
                 </button>
-
+                   <p></p>
                 <button onClick={() => handleView(user.id)}>
                     View
                 </button>
@@ -87,7 +94,7 @@ const ViewUser = () => {
 </tbody>
             </table>
         
-        </>
+        </div>
       
     );
 };

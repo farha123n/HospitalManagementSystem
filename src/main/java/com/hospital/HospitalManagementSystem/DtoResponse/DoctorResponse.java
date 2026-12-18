@@ -1,11 +1,11 @@
 package com.hospital.HospitalManagementSystem.DtoResponse;
 
 public record DoctorResponse(
-        Long id,
-        String username,
-        String speciality,
+        long id,
+        String name,
+        String specialization,
         String education,
-        String phoneNumber,
+        String phone,
         String imageUrl
 ) {
 }

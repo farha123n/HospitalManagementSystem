@@ -19,8 +19,8 @@ public class PatientMapper {
 
     public static PatientResponse toResponse(PatientEntity patient) {
         return new PatientResponse(
-
-
+                patient.getId(),
+                patient.getName(),
                 patient.getAge(),
                 patient.getGender(),
                 patient.getPhone(),

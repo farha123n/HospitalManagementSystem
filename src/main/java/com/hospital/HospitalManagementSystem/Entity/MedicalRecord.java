@@ -22,7 +22,7 @@ public class MedicalRecord {
     @JoinColumn(name = "doctor_id")
     private  DoctorEntity doctorEntity;
     @ManyToOne
-    @JoinColumn(name = "patient_id")
+    @JoinColumn(name = "patient_id",nullable = false)
     private PatientEntity patientEntity;
     @OneToOne(mappedBy = "medicalRecord", cascade = CascadeType.ALL)
     private Prescription prescription;

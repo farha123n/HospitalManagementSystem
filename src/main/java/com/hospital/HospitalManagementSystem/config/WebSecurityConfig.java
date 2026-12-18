@@ -76,12 +76,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
                             .requestMatchers(HttpMethod.DELETE, "/d/**")
                             .hasRole("ADMIN")
-
+                            .requestMatchers(HttpMethod.PUT, "/user/**").hasRole("ADMIN")
                             .requestMatchers("/d/admin/**")
                             .hasRole("ADMIN")
 
                             .requestMatchers("/patient/**")
-                            .hasRole("PATIENT")
+                            .hasRole("ADMIN")
 
                             .anyRequest().authenticated()
                     )

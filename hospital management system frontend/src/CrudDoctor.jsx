@@ -10,9 +10,9 @@ const CrudDoctor = () => {
     const [editDoctor, setEditDoctor] = useState(null);
   
     const [formData, setFormData] = useState({
-        username: '',
+        name: '',
         speciality: '',
-        phoneNumber: '',
+        phone: '',
         education: ''
     });
     
@@ -27,6 +27,7 @@ const CrudDoctor = () => {
                 }
             }
             );
+            console.log(response.data)
 
             if (Array.isArray(response.data)) {
                 setDoctor(response.data);
@@ -37,18 +38,14 @@ const CrudDoctor = () => {
             console.error(e);
         }
     };
-
+        
     useEffect(() => {
         getDoctorInfo();
     }, []);
 
     // Delete doctor
     const deleteDoctor = async (id) => {
-           const token=cookies.get("token")
-        if (!window.confirm("Are you sure you want to delete?")) {
-            return;
-        }
-        console.log(token)
+        const token = cookies.get("token");
 
         try {
             await axios.delete(
@@ -72,9 +69,8 @@ const CrudDoctor = () => {
     // Select doctor for editing
     const handleEdit = (doc) => {
         setEditDoctor(doc);
-     const token=cookies.get("token")
         setFormData({
-            name: doc.name || '',
+            name: doc.username || '',
             speciality: doc.speciality || '',
             phone: doc.phone || '',
             education: doc.education || ''
@@ -91,144 +87,229 @@ const CrudDoctor = () => {
 
     // Update doctor
     const updateDoctor = async (e) => {
-        e.preventDefault();
-
-        try {
-            await axios.put(
-                `http://localhost:8081/d/doctor/${editDoctor.id}`,
-                formData
-            );
-
-            alert("Doctor updated successfully");
-
-            setEditDoctor(null);
-            getDoctorInfo();
-
-        } catch (e) {
-            alert("Update failed");
-            console.error(e);
-        }
-    };
+    e.preventDefault();
+    const token = cookies.get("token");   // add this
+     console.log(formData)
+    try {
+        await axios.put(
+            `http://localhost:8081/d/admin/${editDoctor.id}`,
+            formData,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+            }
+        );
+        alert("Doctor updated successfully");
+        setEditDoctor(null);
+        getDoctorInfo();
+    } catch (e) {
+        alert("Update failed");
+        console.error(e);
+    }
+};
 
     return (
-        <div className="container mt-4">
+        <div className="min-h-screen bg-slate-50 py-10 px-4">
+    <div className="mx-auto max-w-6xl">
 
-            <h2>Doctor Management</h2>
+        {/* Header */}
+        <div className="mb-6 flex flex-col gap-1">
+            <h2 className="text-3xl font-bold text-slate-800">Doctor Management</h2>
+            <p className="text-sm text-slate-500">
+                {doctor.length} doctor{doctor.length !== 1 && "s"} registered
+            </p>
+        </div>
 
-            {/* Doctor Table */}
-            <table className="table table-bordered table-striped">
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Speciality</th>
-                        <th>Phone</th>
-                        <th>Education</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {doctor.map((doc) => (
-                        <tr key={doc.id}>
-                            <td>{doc.id}</td>
-                            <td>{doc.username}</td>
-                            <td>{doc.speciality}</td>
-                            <td>{doc.phoneNumber}</td>
-                            <td>{doc.education}</td>
-
-                            <td>
-                                <button
-                                    className="btn btn-primary btn-sm me-2"
-                                    onClick={() => handleEdit(doc)}
-                                >
-                                    Edit
-                                </button>
-
-                                <button
-                                    className="btn btn-danger btn-sm"
-                                    onClick={() => deleteDoctor(doc.id)}
-                                >
-                                    Delete
-                                </button>
-                            </td>
+        {/* Doctor Table */}
+        <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+            <div className="overflow-x-auto">
+                <table className="min-w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th className="px-6 py-4 font-semibold">ID</th>
+                             <th className="px-6 py-4 font-semibold">Image</th>
+                            <th className="px-6 py-4 font-semibold">Doctor</th>
+                            <th className="px-6 py-4 font-semibold">Speciality</th>
+                            <th className="px-6 py-4 font-semibold">Phone</th>
+                            <th className="px-6 py-4 font-semibold">Education</th>
+                            <th className="px-6 py-4 text-right font-semibold">Actions</th>
                         </tr>
-                    ))}
+                    </thead>
 
-                </tbody>
-            </table>
+                    <tbody className="divide-y divide-slate-100">
+                        {doctor.length === 0 ? (
+                            <tr>
+                                <td colSpan="7" className="px-6 py-16 text-center text-slate-400">
+                                    No doctors added yet.
+                                </td>
+                            </tr>
+                        ) : (
+                            doctor.map((doc) => (
+                                <tr key={doc.id} className="transition hover:bg-blue-50/50">
+                                    <td className="px-6 py-4 text-slate-400">#{doc.id}</td>
+                                     <td>
+                                <img
+                                    src={
+                                        doc.imageUrl
+                                            ? `http://localhost:8081${doc.imageUrl}`
+                                            : "/default-avatar.png"
+                                    }
+                                    alt="Doctor"
+                                    width="60"
+                                    height="60"
+                                    style={{
+                                        borderRadius: "50%",
+                                        objectFit: "cover"
+                                    }}
+                                />
+                            </td>
+                                    <td className="px-6 py-4">
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-sm font-semibold text-white">
+                                                {(doc.username || "?")
+                                                    .split(" ")
+                                                    .filter(Boolean)
+                                                    .map((n) => n[0])
+                                                    .slice(0, 2)
+                                                    .join("")
+                                                    .toUpperCase()}
+                                            </div>
+                                            <span className="font-medium text-slate-800">{doc.username}</span>
+                                        </div>
+                                    </td>
 
-            {/* Update Form */}
-            {editDoctor && (
+                                    <td className="px-6 py-4">
+                                        <span className="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">
+                                            {doc.speciality || "—"}
+                                        </span>
+                                    </td>
 
-                <div className="mt-4">
+                                    <td className="px-6 py-4 text-slate-700">{doc.phone || "—"}</td>
+                                    <td className="px-6 py-4 text-slate-500">{doc.education || "—"}</td>
 
-                    <h3>Update Doctor</h3>
+                                    <td className="whitespace-nowrap px-6 py-4 text-right">
+                                        <button
+                                            className="mr-2 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                                            onClick={() => handleEdit(doc)}
+                                        >
+                                            Edit
+                                        </button>
+                                        <button
+                                            className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-600 hover:text-white"
+                                            onClick={() => {
+                                                if (window.confirm(`Delete ${doc.username}?`)) {
+                                                    deleteDoctor(doc.id);
+                                                }
+                                            }}
+                                        >
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-                    <form onSubmit={updateDoctor}>
+    {/* Update Modal */}
+    {editDoctor && (
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+            onClick={() => setEditDoctor(null)}
+        >
+            <div
+                className="w-full max-w-lg rounded-2xl bg-white shadow-xl"
+                onClick={(e) => e.stopPropagation()}
+            >
+                <form onSubmit={updateDoctor}>
 
-                        <div className="mb-3">
-                            <label>Name</label>
-                            <input
-                                className="form-control"
-                                name="username"
-                                value={formData.username}
-                                onChange={handleChange}
-                            />
+                    {/* Modal Header */}
+                    <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                        <div>
+                            <h3 className="text-lg font-bold text-slate-800">Update Doctor</h3>
+                            <p className="text-xs text-slate-400">ID #{editDoctor.id}</p>
+                        </div>
+                        <button
+                            type="button"
+                            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                            onClick={() => setEditDoctor(null)}
+                        >
+                            ✕
+                        </button>
+                    </div>
+
+                    {/* Modal Body */}
+                    <div className="grid grid-cols-1 gap-4 px-6 py-5 sm:grid-cols-2">
+                        <div className="sm:col-span-2">
+                            <label className="mb-1 block text-sm font-medium text-slate-700">Name</label>
+                           <input
+                           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                            name="name"
+                            value={formData.name}
+                            onChange={handleChange}
+                            required
+/>
                         </div>
 
-                        <div className="mb-3">
-                            <label>Speciality</label>
+                        <div>
+                            <label className="mb-1 block text-sm font-medium text-slate-700">Speciality</label>
                             <input
-                                className="form-control"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                                 name="speciality"
                                 value={formData.speciality}
                                 onChange={handleChange}
                             />
                         </div>
 
-                        <div className="mb-3">
-                            <label>Phone</label>
+                        <div>
+                            <label className="mb-1 block text-sm font-medium text-slate-700">Phone</label>
                             <input
-                                className="form-control"
-                                name="phoneNumber"
-                                value={formData.phoneNumber}
+                                type="tel"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                                name="phone"
+                                value={formData.phone}
                                 onChange={handleChange}
                             />
                         </div>
 
-                        <div className="mb-3">
-                            <label>Education</label>
+                        <div className="sm:col-span-2">
+                            <label className="mb-1 block text-sm font-medium text-slate-700">Education</label>
                             <input
-                                className="form-control"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                                 name="education"
                                 value={formData.education}
                                 onChange={handleChange}
                             />
                         </div>
+                    </div>
 
-                        <button
-                            type="submit"
-                            className="btn btn-success me-2"
-                        >
-                            Update Doctor
-                        </button>
-
+                    {/* Modal Footer */}
+                    <div className="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
                         <button
                             type="button"
-                            className="btn btn-secondary"
+                            className="rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200"
                             onClick={() => setEditDoctor(null)}
                         >
                             Cancel
                         </button>
-
-                    </form>
-                </div>
-            )}
-
+                        <button
+                            type="submit"
+                            className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+                        >
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
+    )}
+</div>
+
     );
 };
 

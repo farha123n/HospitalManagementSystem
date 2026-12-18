@@ -16,6 +16,9 @@ import Doctor from './Doctor.jsx';
 import ViewDoctor from './ViewDoctor.jsx';
 import Appointment from './Appointment.jsx';
 import CrudDoctor from './CrudDoctor.jsx';
+import EditUser from './EditUser.jsx';
+import ViewAppoinment from './ViewAppoinment.jsx';
+import MedicalRecord from './MedicalRecord.jsx';
 const router = createBrowserRouter([
    {
     path: "/",
@@ -49,12 +52,25 @@ const router = createBrowserRouter([
         element:<ViewDoctor></ViewDoctor>
       },
       {
-        path:"/appointment",
+        path:"/appointments",
         element:<Appointment></Appointment>
       },
       {
         path:"/crudDoctor",
         element:<CrudDoctor></CrudDoctor>
+      },
+      {
+        path:`/edit/:id`,
+        element:<EditUser></EditUser>
+      },
+      {
+        path:'/appointment',
+        element:<ViewAppoinment></ViewAppoinment>
+      
+      },
+      {
+        path:"/medicalRecord",
+        element:<MedicalRecord></MedicalRecord>
       }
     ],
   },

@@ -4,6 +4,8 @@ import com.hospital.HospitalManagementSystem.DtoRequest.AppointmentRequest;
 import com.hospital.HospitalManagementSystem.DtoResponse.AppointmentResponse;
 import com.hospital.HospitalManagementSystem.service.AppointmentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,15 +17,20 @@ import java.util.List;
 public class AppointmentController {
     private final AppointmentService appointmentService;
 
-    @PostMapping("/{id}")
-    private AppointmentResponse createAppointment(@PathVariable long id, @RequestBody AppointmentRequest request, Authentication authentication){
-        String username=authentication.getName();
-        System.out.println("CONTROLLER REACHED");
-        System.out.println("Authenticated: " + authentication.isAuthenticated());
-        System.out.println("Username: " + authentication.getName());
+    @PostMapping("/{doctorId}")
+    public ResponseEntity<AppointmentResponse> createAppointment(
+            @PathVariable Long doctorId,
+            @RequestBody AppointmentRequest request,
+            Authentication authentication) {
+
+        String username = authentication.getName();
+        System.out.println("Logged-in user: [" + username + "]");
         System.out.println("Authorities: " + authentication.getAuthorities());
-        System.out.println(username);
-      return   appointmentService.createAppointment(username,id,request);
+
+        AppointmentResponse response =
+                appointmentService.createAppointment(username, doctorId, request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     @GetMapping
     public List<AppointmentResponse> getAllAppointments() {
